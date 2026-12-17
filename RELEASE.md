@@ -4,11 +4,22 @@
 
 ## Major Features and Improvements
 
+*   Added support for Python 3.14.
+
 ## Bug Fixes and Other Changes
+
+*   Upgraded to TensorFlow `2.22.0` (`tensorflow>=2.22,<2.23`).
+*   Updated `tensorflow-metadata` dependency to `>=1.22.0,<1.23.0`.
+*   Updated `protobuf` dependency to `>=6.31.1,<8.0.0`.
+*   Updated `tf_serving_docker/Dockerfile` default `TF_SERVING_VERSION_GIT_BRANCH` to `r2.22`.
 
 ## Breaking Changes
 
+*   N/A
+
 ## Deprecations
+
+*   N/A
 
 ## Version 0.52.0
 
