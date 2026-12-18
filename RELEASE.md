@@ -4,13 +4,34 @@
 
 ## Major Features and Improvements
 
+*   N/A
+
+## Bug Fixes and Other Changes
+
+*   N/A
+
+## Breaking Changes
+
+*   N/A
+
+## Deprecations
+
+*   N/A
+
+## Version 0.53.0
+
+## Major Features and Improvements
+
 *   Added support for Python 3.14.
 
 ## Bug Fixes and Other Changes
 
 *   Upgraded to TensorFlow `2.22.0` (`tensorflow>=2.22,<2.23`).
-*   Updated `tensorflow-metadata` dependency to `>=1.22.0,<1.23.0`.
-*   Updated `protobuf` dependency to `>=6.31.1,<8.0.0`.
+*   Updated `tensorflow-metadata` dependency to `>=1.22.0,<1.23.0` and pinned `com_github_tensorflow_metadata` to `1.22.0` (`01c4b46`).
+*   Updated `protobuf` dependency to `>=6.31.1,<8.0.0` and added Protobuf 7.x compatibility (`FieldDescriptor.is_repeated`).
+*   Fixed clean wheel builds to bundle all 6 custom C++ op `.so` libraries.
+*   Migrated Linux PyPI wheel builds to `manylinux_2_28_x86_64` containers for broad glibc compatibility across Linux distributions.
+*   Added Abseil BMI2 header patch for GCC 15 compatibility.
 *   Updated `tf_serving_docker/Dockerfile` default `TF_SERVING_VERSION_GIT_BRANCH` to `r2.22`.
 
 ## Breaking Changes
