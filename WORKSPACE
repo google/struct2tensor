@@ -90,6 +90,7 @@ http_archive(
     ],
     patches = [
         "//third_party:abseil_visibility.patch",
+        "//third_party:abseil_bmi2.patch",
     ],
     patch_args = ["-p0"],
 )
@@ -103,6 +104,7 @@ http_archive(
     ],
     patches = [
         "//third_party:abseil_visibility.patch",
+        "//third_party:abseil_bmi2.patch",
     ],
     patch_args = ["-p0"],
 )
