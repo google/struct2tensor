@@ -83,26 +83,28 @@ tf_configure(name = "local_config_tf")
 # ===== Abseil dependency =====
 http_archive(
     name = "com_google_absl",
-    sha256 = "d1abe9da2003e6cbbd7619b0ced3e52047422f4f4ac6c66a9bef5d2e99fea837",
-    strip_prefix = "abseil-cpp-d38452e1ee03523a208362186fd42248ff2609f6",
+    sha256 = "6e1aee535473414164bf83e4ebc40240dec71a4701f8a642d906e95bea1aea0c",
+    strip_prefix = "abseil-cpp-20260526.0",
     urls = [
-        "https://github.com/abseil/abseil-cpp/archive/d38452e1ee03523a208362186fd42248ff2609f6.tar.gz",
+        "https://github.com/abseil/abseil-cpp/archive/20260526.0.tar.gz",
     ],
     patches = [
         "//third_party:abseil_visibility.patch",
+        "//third_party:abseil_bmi2.patch",
     ],
     patch_args = ["-p0"],
 )
 
 http_archive(
     name = "abseil-cpp",
-    sha256 = "d1abe9da2003e6cbbd7619b0ced3e52047422f4f4ac6c66a9bef5d2e99fea837",
-    strip_prefix = "abseil-cpp-d38452e1ee03523a208362186fd42248ff2609f6",
+    sha256 = "6e1aee535473414164bf83e4ebc40240dec71a4701f8a642d906e95bea1aea0c",
+    strip_prefix = "abseil-cpp-20260526.0",
     urls = [
-        "https://github.com/abseil/abseil-cpp/archive/d38452e1ee03523a208362186fd42248ff2609f6.tar.gz",
+        "https://github.com/abseil/abseil-cpp/archive/20260526.0.tar.gz",
     ],
     patches = [
         "//third_party:abseil_visibility.patch",
+        "//third_party:abseil_bmi2.patch",
     ],
     patch_args = ["-p0"],
 )
@@ -142,8 +144,8 @@ register_toolchains(
 # 3. Request the new archive to be mirrored on mirror.bazel.build for more
 #    reliable downloads.
 
-_TENSORFLOW_GIT_COMMIT = "2.21.0"  # tf 2.21.0
-_TENSORFLOW_ARCHIVE_SHA256 = "ef3568bb4865d6c1b2564fb5689c19b6b9a5311572cd1f2ff9198636a8520921"
+_TENSORFLOW_GIT_COMMIT = "2.22.0"  # tf 2.22.0
+_TENSORFLOW_ARCHIVE_SHA256 = "9e46fa040ad7f960555679515b189ba2b342fd4c96517c952eee490b0eb52a91"
 
 http_archive(
     name = "org_tensorflow",
@@ -161,20 +163,20 @@ http_archive(
 
 http_archive(
     name = "llvm-raw",
-    sha256 = "3f986184ee126677dbd77edb16d6b82c057ec869fefd7a9871979941e52e837a",
-    strip_prefix = "llvm-project-909041e4802c4b9a2223ca04099f35bf1dbbd460",
+    sha256 = "25ce51dde3b32f64d0a6fdbd4f775b555af8be5530134c476d6aac171c1aec58",
+    strip_prefix = "llvm-project-e30271b35d8de51d9f398b0b4ae9d103c156a4a8",
     urls = [
-        "https://storage.googleapis.com/mirror.tensorflow.org/github.com/llvm/llvm-project/archive/909041e4802c4b9a2223ca04099f35bf1dbbd460.tar.gz",
-        "https://github.com/llvm/llvm-project/archive/909041e4802c4b9a2223ca04099f35bf1dbbd460.tar.gz",
+        "https://storage.googleapis.com/mirror.tensorflow.org/github.com/llvm/llvm-project/archive/e30271b35d8de51d9f398b0b4ae9d103c156a4a8.tar.gz",
+        "https://github.com/llvm/llvm-project/archive/e30271b35d8de51d9f398b0b4ae9d103c156a4a8.tar.gz",
     ],
     build_file = "@xla//third_party/llvm:llvm.BUILD",
     patches = [
         "@xla//third_party/llvm:generated.patch",
         "@xla//third_party/llvm:build.patch",
-        "@xla//third_party/llvm:mathextras.patch",
+        "@xla//third_party/llvm:platforms_config.patch",
         "@xla//third_party/llvm:toolchains.patch",
-        "@xla//third_party/llvm:zstd.patch",
         "@xla//third_party/llvm:lit_test.patch",
+        "@xla//third_party/llvm:run_lit.patch",
         "//third_party:llvm_configure.patch",
     ],
     patch_args = ["-p1"],

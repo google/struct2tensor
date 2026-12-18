@@ -37,6 +37,12 @@ sh_binary(
     testonly = True,  # Some files are testonly
     srcs = ["build_pip_package.sh"],
     data = [
+        "//struct2tensor/ops:_decode_proto_map_op.so",
+        "//struct2tensor/ops:_decode_proto_sparse_op.so",
+        "//struct2tensor/ops:_equi_join_any_indices_op.so",
+        "//struct2tensor/ops:_equi_join_indices_op.so",
+        "//struct2tensor/ops:_parquet_dataset_op.so",
+        "//struct2tensor/ops:_run_length_before_op.so",
         "//struct2tensor/ops:gen_parquet_dataset_py",
         "//struct2tensor/ops:struct2tensor_ops",
         "//struct2tensor/proto:query_metadata_py_pb2",

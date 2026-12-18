@@ -79,12 +79,12 @@ setup(
         # TODO(b/263060885): Remove the explicit numpy dependency once TF works
         # with numpy>=1.24.
         'numpy>=1.22',
-        'protobuf>=6.0.0,<7.0.0',
-        'tensorflow>=2.21,<2.22',
+        'protobuf>=6.31.1,<8.0.0',
+        'tensorflow>=2.22,<2.23',
         'tensorflow-metadata'
         + select_constraint(
-            default='>=1.21.0,<1.22.0',
-            nightly='>=1.21.0.dev',
+            default='>=1.22.0,<1.23.0',
+            nightly='>=1.22.0.dev',
             git_master='@git+https://github.com/tensorflow/metadata@master',
         ),
         'pyarrow>=14',
@@ -108,6 +108,7 @@ setup(
         'Programming Language :: Python :: 3.11',
         'Programming Language :: Python :: 3.12',
         'Programming Language :: Python :: 3.13',
+        'Programming Language :: Python :: 3.14',
         'Programming Language :: Python :: 3 :: Only',
         'Topic :: Scientific/Engineering',
         'Topic :: Scientific/Engineering :: Artificial Intelligence',

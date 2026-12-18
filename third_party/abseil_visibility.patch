@@ -1,7 +1,8 @@
 --- absl/base/BUILD.bazel
 +++ absl/base/BUILD.bazel
-@@ -546,3 +546,3 @@
+@@ -580,4 +580,3 @@
      visibility = [
 -        "//absl:__subpackages__",
+-        "//absl:friends",
 +        "//visibility:public",
      ],

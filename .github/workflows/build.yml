@@ -14,15 +14,87 @@ env:
   USE_BAZEL_VERSION: 7.7.0
 
 jobs:
-  build:
-    name: Build (${{ matrix.os }}, Python ${{ matrix.python-version }})
-    runs-on: ${{ matrix.os }}
+  build-linux:
+    name: Build (manylinux_2_28, Python ${{ matrix.python-version }})
+    runs-on: ubuntu-latest
+    container:
+      image: quay.io/pypa/manylinux_2_28_x86_64@sha256:fd7db4e8ed8fd297355900c0ea7124c64d41d0f1c48aa7ae866c5ae8220042d0
     permissions:
       contents: read
     strategy:
+      fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-latest]
-        python-version: ["3.10", "3.11", "3.12", "3.13"]
+        python-version: ["3.10", "3.11", "3.12", "3.13", "3.14"]
+
+    steps:
+    - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      with:
+        persist-credentials: false
+
+    - name: Configure Python, rsync, and Bazel
+      env:
+        PYTHON_VERSION: ${{ matrix.python-version }}
+      run: |
+        dnf install -y -q rsync
+        PY_TAG="cp${PYTHON_VERSION//./}-cp${PYTHON_VERSION//./}"
+        mkdir -p "$HOME/.local/bin"
+        curl -fsSL -o "$HOME/.local/bin/bazel" "https://github.com/bazelbuild/bazelisk/releases/download/v1.25.0/bazelisk-linux-amd64"
+        chmod +x "$HOME/.local/bin/bazel"
+        echo "/opt/python/${PY_TAG}/bin" >> "$GITHUB_PATH"
+        echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+        echo "USE_BAZEL_VERSION=7.7.0" >> "$GITHUB_ENV"
+        "/opt/python/${PY_TAG}/bin/python" --version
+        USE_BAZEL_VERSION=7.7.0 "$HOME/.local/bin/bazel" --version
+
+    - name: Install Python dependencies
+      run: |
+        python -m pip install --upgrade pip setuptools wheel \
+          "absl-py>=2.1.0,<3.0.0" \
+          "googleapis-common-protos>=1.56.4" \
+          "keras>=3.12.0" \
+          "numpy>=1.26.4" \
+          "protobuf>=6.31.1,<8.0.0" \
+          "pyarrow>=14" \
+          "pytest>=8" \
+          "tensorflow>=2.22.0,<2.23.0" \
+          "tensorflow-metadata>=1.22.0,<1.23.0"
+
+    - name: Configure Bazel
+      run: |
+        ./configure.sh
+        bazel --version
+
+    - name: Build struct2tensor
+      run: bazel build //struct2tensor:path --verbose_failures
+
+    - name: Build all targets
+      run: bazel build //...
+
+    - name: Build Release Wheel
+      run: bazel run //:build_pip_package
+
+    - name: Repair Linux Wheel with Auditwheel
+      run: |
+        auditwheel repair --plat manylinux_2_28_x86_64 --exclude 'libtensorflow_framework.so.*' dist/*.whl -w repaired_wheels/
+        rm -f dist/*.whl
+        mv repaired_wheels/*.whl dist/
+        ls -lh dist/
+
+    - name: Upload Wheel Artifact
+      uses: actions/upload-artifact@4cec3d8aa04e39d1a68397de0c4cd6fb9dce8ec1 # v4.6.1
+      with:
+        name: wheels-manylinux_2_28-${{ matrix.python-version }}
+        path: dist/*.whl
+
+  build-macos:
+    name: Build (macos-latest, Python ${{ matrix.python-version }})
+    runs-on: macos-latest
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.10", "3.11", "3.12", "3.13", "3.14"]
 
     steps:
     - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
@@ -47,17 +119,13 @@ jobs:
         if [ "$ARCH" == "x86_64" ]; then
           ARCH="amd64"
         fi
-        if [ "$RUNNER_OS" == "Linux" ]; then
-          curl -Lo "$HOME/.local/bin/bazel" "https://github.com/bazelbuild/bazelisk/releases/download/v1.25.0/bazelisk-linux-${ARCH}"
-        elif [ "$RUNNER_OS" == "macOS" ]; then
-          curl -Lo "$HOME/.local/bin/bazel" "https://github.com/bazelbuild/bazelisk/releases/download/v1.25.0/bazelisk-darwin-${ARCH}"
-        fi
+        curl -fsSL -o "$HOME/.local/bin/bazel" "https://github.com/bazelbuild/bazelisk/releases/download/v1.25.0/bazelisk-darwin-${ARCH}"
         chmod +x "$HOME/.local/bin/bazel"
         if [ -n "$CONDA_PREFIX" ]; then
           cp "$HOME/.local/bin/bazel" "$CONDA_PREFIX/bin/bazel"
         fi
-        echo "$HOME/.local/bin" >> $GITHUB_PATH
-        echo "USE_BAZEL_VERSION=7.7.0" >> $GITHUB_ENV
+        echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+        echo "USE_BAZEL_VERSION=7.7.0" >> "$GITHUB_ENV"
         bazel --version
 
     - name: Configure Bazel
@@ -67,7 +135,6 @@ jobs:
         bazel --version
 
     - name: Patch Apple CC toolchain (macOS only)
-      if: runner.os == 'macOS'
       shell: bash -l {0}
       run: bazel build //:patch_local_config_apple_cc
 
@@ -75,28 +142,14 @@ jobs:
       shell: bash -l {0}
       run: bazel build //struct2tensor:path --verbose_failures
 
-    - name: Build all targets
-      if: runner.os == 'Linux'
-      shell: bash -l {0}
-      run: bazel build //...
-
     - name: Build Release Wheel
       shell: bash -l {0}
       run: bazel run //:build_pip_package
 
-    - name: Repair Linux Wheel with Auditwheel
-      if: runner.os == 'Linux'
-      shell: bash -l {0}
-      run: |
-        python -m pip install auditwheel
-        auditwheel repair --exclude 'libtensorflow_framework.so.*' dist/*.whl -w repaired_wheels/
-        rm -f dist/*.whl
-        mv repaired_wheels/*.whl dist/
-
     - name: Upload Wheel Artifact
       uses: actions/upload-artifact@4cec3d8aa04e39d1a68397de0c4cd6fb9dce8ec1 # v4.6.1
       with:
-        name: wheels-${{ matrix.os }}-${{ matrix.python-version }}
+        name: wheels-macos-latest-${{ matrix.python-version }}
         path: dist/*.whl
 
   docker-serving-build:
@@ -120,7 +173,7 @@ jobs:
 
   pypi-publish:
     name: Publish Wheels to PyPI
-    needs: build
+    needs: [build-linux, build-macos]
     if: github.event_name == 'push' && (startsWith(github.ref, 'refs/tags/v') || startsWith(github.ref, 'refs/heads/r'))
     runs-on: ubuntu-latest
     permissions:
@@ -135,7 +188,7 @@ jobs:
 
     - name: Publish Package to PyPI
       # zizmor: ignore[use-trusted-publishing]
-      uses: pypa/gh-action-pypi-publish@dc37677b2e1c63e2034f94d8a5b11f265b73ba33 # release/v1
+      uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
       with:
         password: ${{ secrets.PYPI_API_TOKEN }}
         packages-dir: dist/

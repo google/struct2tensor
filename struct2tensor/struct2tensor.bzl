@@ -132,9 +132,12 @@ def _py_proto_library_impl(ctx):
             all_imports.append(py_info.imports)
 
     # Return PyInfo provider so this can be used as a py_library dependency
-    # Merge proto-generated files with passthrough Python dependencies
+    # Merge proto-generated files and transitive runfiles from Python dependencies
+    runfiles = ctx.runfiles(files = py_outputs).merge_all([
+        dep[DefaultInfo].default_runfiles for dep in proto_deps
+    ])
     return [
-        DefaultInfo(files = depset(py_outputs)),
+        DefaultInfo(files = depset(py_outputs), runfiles = runfiles),
         PyInfo(
             transitive_sources = depset(transitive = all_transitive_sources),
             imports = depset(transitive = all_imports),

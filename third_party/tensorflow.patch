@@ -1,8 +1,7 @@
 diff --git a/tensorflow/core/lib/gtl/BUILD b/tensorflow/core/lib/gtl/BUILD
-index 868d05f09..4876f801c 100644
 --- a/tensorflow/core/lib/gtl/BUILD
 +++ b/tensorflow/core/lib/gtl/BUILD
-@@ -83,6 +83,7 @@ cc_library(
+@@ -104,6 +104,7 @@
      name = "flatrep",
      hdrs = ["flatrep.h"],
      deps = [
@@ -11,18 +10,17 @@ index 868d05f09..4876f801c 100644
      ],
  )
 diff --git a/tensorflow/core/util/BUILD b/tensorflow/core/util/BUILD
-index 3902d1700..74f6adeae 100644
 --- a/tensorflow/core/util/BUILD
 +++ b/tensorflow/core/util/BUILD
-@@ -73,6 +73,7 @@ filegroup(
+@@ -97,6 +97,7 @@
  filegroup(
      name = "mobile_srcs_only_runtime",
      srcs = [
 +        "absl_base_prefetch.h",
-         "activation_mode.h",
          "batch_util.cc",
-         "batch_util.h",
-@@ -208,6 +209,7 @@ filegroup(
+         "bcast.cc",
+         "debug_data_dumper.cc",
+@@ -241,6 +242,7 @@
  filegroup(
      name = "framework_internal_impl_srcs",
      srcs = [
@@ -32,7 +30,6 @@ index 3902d1700..74f6adeae 100644
          "bcast.cc",
 diff --git a/tensorflow/core/util/absl_base_prefetch.h b/tensorflow/core/util/absl_base_prefetch.h
 new file mode 100644
-index 000000000..429a17315
 --- /dev/null
 +++ b/tensorflow/core/util/absl_base_prefetch.h
 @@ -0,0 +1,62 @@
@@ -99,25 +96,21 @@ index 000000000..429a17315
 +
 +#endif  // ABSL_BASE_PREFETCH_H_
 diff --git a/tensorflow/core/util/presized_cuckoo_map.h b/tensorflow/core/util/presized_cuckoo_map.h
-index 2a03c511e..8d73d6f85 100644
 --- a/tensorflow/core/util/presized_cuckoo_map.h
 +++ b/tensorflow/core/util/presized_cuckoo_map.h
-@@ -19,7 +19,7 @@ limitations under the License.
+@@ -19,7 +19,7 @@
  #include <algorithm>
  #include <vector>
-
+ 
 -#include "absl/base/prefetch.h"
 +#include "absl_base_prefetch.h"
  #include "absl/numeric/int128.h"
  #include "tensorflow/core/framework/types.h"
  #include "tensorflow/core/platform/macros.h"
 diff --git a/third_party/repo.bzl b/third_party/repo.bzl
-index 20da5ab74..3fdb67b8e0383cd54f5502ec8902d1e5/external/org_tensorflow/third_party/repo.bzl
 --- a/third_party/repo.bzl
 +++ b/third_party/repo.bzl
-@@ -146,10 +146,10 @@
- tf_vendored = repository_rule(
-     implementation = _tf_vendored_impl,
+@@ -154,7 +154,7 @@
      doc = "Similar to local_repository, but path is relative to the root of the " +
            "repository, not the root of the workspace.",
      attrs = {
@@ -126,12 +119,13 @@ index 20da5ab74..3fdb67b8e0383cd54f5502ec8902d1e5/external/org_tensorflow/third_
          "path": attr.string(),
      },
      local = True,
- )
 diff --git a/tensorflow/core/BUILD b/tensorflow/core/BUILD
-index 1234567..89abcdef 100644
 --- a/tensorflow/core/BUILD
 +++ b/tensorflow/core/BUILD
-@@ -64,5 +64,5 @@
+@@ -76,9 +76,9 @@
+ # //tensorflow/tensorflow.bzl) will include the necessary symbols in binary
+ # build targets.
+ 
 -load("@com_google_protobuf//bazel:java_proto_library.bzl", "java_proto_library")
 -load("@local_config_cuda//cuda:build_defs.bzl", "if_cuda")
 -load("@local_config_tensorrt//:build_defs.bzl", "if_tensorrt")
@@ -139,7 +133,12 @@ index 1234567..89abcdef 100644
 +# load("@local_config_cuda//cuda:build_defs.bzl", "if_cuda")
 +# load("@local_config_tensorrt//:build_defs.bzl", "if_tensorrt")
  load("@rules_python//python:proto.bzl", "py_proto_library")
-@@ -208,5 +208,5 @@
+ load(
+     "@xla//xla/tsl/mkl:build_defs.bzl",
+@@ -221,11 +221,11 @@
+     visibility = ["//visibility:public"],
+ )
+ 
 -java_proto_library(
 -    name = "example_java_proto",
 -    visibility = ["//visibility:public"],
@@ -150,8 +149,10 @@ index 1234567..89abcdef 100644
 +#     visibility = ["//visibility:public"],
 +#     deps = [":example_protos"],
 +# )
-@@ -535,8 +535,5 @@
-         "//conditions:default": [
+ 
+ cc_library(
+     name = "platform_base",
+@@ -552,10 +552,7 @@
              "//tensorflow/core/tpu/ops",
              "//tensorflow/dtensor/cc:dtensor_tpu_ops",
          ],
@@ -160,7 +161,11 @@ index 1234567..89abcdef 100644
 -        "//tensorflow/compiler/tf2tensorrt:trt_op_libs",
 -    ]) + if_libtpu(
 +    }) + if_libtpu(
-@@ -657,11 +657,5 @@
+         if_false = ["//tensorflow/compiler/mlir/tensorflow:mlir_passthrough_op"],
+         if_true = [],
+     ),
+@@ -672,14 +669,8 @@
+         "//tensorflow/core/kernels/mkl:mkl_tmp_ops",
      ]) + if_cuda_or_rocm([
          "//tensorflow/core/kernels:cudnn_rnn_kernels",
 -    ]) + if_cuda([
@@ -172,23 +177,37 @@ index 1234567..89abcdef 100644
 -        "//tensorflow/compiler/tf2tensorrt:trt_engine_resource_op_kernels",
 -        "//tensorflow/compiler/tf2tensorrt:trt_op_kernels",
      ]) + tf_tpu_dependencies() + tf_dtensor_tpu_dependencies(),
-@@ -1745,5 +1745,3 @@
+ )
+ 
+@@ -1820,9 +1811,7 @@
+         "@xla//xla/tsl/framework:cancellation",
          "@xla//xla/tsl/util:command_line_flags",
          "@xla//xla/tsl/util:device_name_utils",
 -    ] + if_cuda([
 -        "@local_config_cuda//cuda:cudnn_header",
 -    ]) + if_static(
 +    ] + if_static(
+         extra_deps = ["@com_google_protobuf//:protobuf"],
+         otherwise = ["@com_google_protobuf//:protobuf_headers"],
+     ),
 diff --git a/tensorflow/core/platform/build_config.default.bzl b/tensorflow/core/platform/build_config.default.bzl
-index 1234567..89abcdef 100644
 --- a/tensorflow/core/platform/build_config.default.bzl
 +++ b/tensorflow/core/platform/build_config.default.bzl
-@@ -3,2 +3,2 @@
+@@ -15,8 +15,8 @@
+ 
+ """OSS versions of Bazel macros that can't be migrated to TSL."""
+ 
 -load("@local_config_cuda//cuda:build_defs.bzl", "if_cuda")
 -load("@local_config_rocm//rocm:build_defs.bzl", "if_rocm")
 +# load("@local_config_cuda//cuda:build_defs.bzl", "if_cuda")
 +# load("@local_config_rocm//rocm:build_defs.bzl", "if_rocm")
-@@ -31,6 +31,1 @@
+ load(
+     "@xla//xla/tsl:tsl.bzl",
+     "if_libtpu",
+@@ -43,12 +43,7 @@
+         # core.
+         Label("//tensorflow/core/kernels:lookup_util"),
+         Label("//tensorflow/core/util/tensor_bundle"),
 -    ] + if_cuda([
 -        Label("@xla//xla/stream_executor:cuda_platform"),
 -    ]) + if_rocm([
@@ -196,27 +215,41 @@ index 1234567..89abcdef 100644
 -        "@local_config_rocm//rocm:rocm_rpath",
 -    ]) + if_mkl_ml([
 +    ] + if_mkl_ml([
+         Label("@xla//xla/tsl/mkl:intel_binary_blob"),
+     ])
+ 
 diff --git a/tensorflow/workspace2.bzl b/tensorflow/workspace2.bzl
-index 1234567..89abcdef 100644
 --- a/tensorflow/workspace2.bzl
 +++ b/tensorflow/workspace2.bzl
-@@ -133,1 +133,1 @@
+@@ -177,7 +177,7 @@
+     # Note that we check the minimum bazel version in WORKSPACE.
+     clang6_configure(name = "local_config_clang6")
+     cc_download_clang_toolchain(name = "local_config_download_clang")
 -    tensorrt_configure(name = "local_config_tensorrt")
 +#    tensorrt_configure(name = "local_config_tensorrt")
+     git_configure(name = "local_config_git")
+     syslibs_configure(name = "local_config_syslibs")
+     python_configure(name = "local_config_python")
 diff --git a/third_party/xla/xla/stream_executor/sycl/BUILD b/third_party/xla/xla/stream_executor/sycl/BUILD
-index 1234567..89abcdef 100644
 --- a/third_party/xla/xla/stream_executor/sycl/BUILD
 +++ b/third_party/xla/xla/stream_executor/sycl/BUILD
-@@ -9,1 +9,2 @@
+@@ -22,6 +22,7 @@
+     "sycl_library",
+ )
  load("//xla:xla.default.bzl", "xla_cc_test")
 +load("@rules_proto//proto:defs.bzl", "proto_library")
-@@ -114,5 +114,4 @@
+ load(
+     "//xla/stream_executor:build_defs.bzl",
+     "stream_executor_friends",
+@@ -136,10 +137,9 @@
+     ],
+ )
+ 
 -tf_proto_library(
--    name = "oneapi_compute_capability_proto",
--    srcs = ["oneapi_compute_capability.proto"],
--    make_default_target_header_only = True,
--)
 +proto_library(
-+    name = "oneapi_compute_capability_proto",
-+    srcs = ["oneapi_compute_capability.proto"],
-+)
+     name = "oneapi_compute_capability_proto",
+     srcs = ["oneapi_compute_capability.proto"],
+-    make_default_target_header_only = True,
+ )
+ 
+ cc_library(

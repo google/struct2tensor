@@ -330,7 +330,7 @@ class _ProtoLeafExpression(_AbstractProtoChildExpression):
       name_as_field: the name of the field.
     """
     super().__init__(parent, name_as_field,
-                     desc.label == descriptor.FieldDescriptor.LABEL_REPEATED,
+                     desc.is_repeated,
                      struct2tensor_ops._get_dtype_from_cpp_type(desc.cpp_type),
                      None)  # pylint: disable=protected-access
     # TODO(martinz): make _get_dtype_from_cpp_type public.
@@ -667,7 +667,7 @@ def _get_child_helper(
     return _ProtoLeafExpression(parent, field_descriptor, field_name)
   return _ProtoChildExpression(
       parent, field_message,
-      field_descriptor.label == descriptor.FieldDescriptor.LABEL_REPEATED,
+      field_descriptor.is_repeated,
       field_name, backing_str_tensor)
 
 

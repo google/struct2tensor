@@ -1,0 +1,7 @@
+--- absl/container/internal/raw_hash_set.h
++++ absl/container/internal/raw_hash_set.h
+@@ -228,3 +228,3 @@
+ #ifdef __BMI2__
+-#include <bmi2intrin.h>
++#include <immintrin.h>
+ #endif  // __BMI2__
