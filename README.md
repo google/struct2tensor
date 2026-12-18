@@ -115,6 +115,7 @@ is an integer.
 
 struct2tensor                                                          | tensorflow
 ---------------------------------------------------------------------- | ----------
+[0.53.0](https://github.com/google/struct2tensor/releases/tag/v0.53.0) | 2.22.0
 [0.52.0](https://github.com/google/struct2tensor/releases/tag/v0.52.0) | 2.21.0
 [0.48.0](https://github.com/google/struct2tensor/releases/tag/v0.48.0) | 2.17.0
 [0.47.0](https://github.com/google/struct2tensor/releases/tag/v0.47.0) | 2.16.2

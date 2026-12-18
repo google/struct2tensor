@@ -75,6 +75,7 @@ setup(
     author_email='tensorflow-extended-dev@googlegroups.com',
     # Contained modules and scripts.
     packages=find_packages(),
+    python_requires='>=3.10,<4',
     install_requires=[
         # TODO(b/263060885): Remove the explicit numpy dependency once TF works
         # with numpy>=1.24.

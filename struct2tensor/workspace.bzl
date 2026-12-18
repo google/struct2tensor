@@ -90,10 +90,10 @@ def struct2tensor_workspace():
         urls = ["https://github.com/apache/arrow/archive/%s.zip" % ARROW_COMMIT],
     )
 
-    _TFMD_COMMIT_HASH = "da17f4557749ae122284c5be3e43a2f211d3e6e2"  # 1.21.0
+    _TFMD_COMMIT_HASH = "01c4b46f72cb0f5754ec1639b77b41efee6f35fb"  # 1.22.0
     http_archive(
         name = "com_github_tensorflow_metadata",
-        sha256 = "126e7718dac19552be61de53c5f97da853a4166903a240aa33fce7e93b9e4fb2",
+        sha256 = "aa8e5863ff3f8b2fa5308d12fd94fdf847821a69a0e6a08d2149cc94ce733b2f",
         strip_prefix = "metadata-%s" % _TFMD_COMMIT_HASH,
         urls = [
             "https://github.com/tensorflow/metadata/archive/%s.tar.gz" % _TFMD_COMMIT_HASH,
